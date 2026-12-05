@@ -81,3 +81,4 @@ Checked on 2026-12-05 against official docs. Full tables are on each guide page.
 - Provider rules change. Library guides show the date they were checked.
 
 No credentials are stored in this repository.
+
