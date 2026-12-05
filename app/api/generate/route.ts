@@ -23,6 +23,11 @@ function enforceEvidence(guide: Guide, sources: string[], tested: boolean): Guid
     requirements: guide.requirements.map(fix),
     nuances: guide.nuances.map(fix),
     blockers: guide.blockers.map(fix),
+    // With no pages read and no endpoint test, nothing could be confirmed.
+    verification:
+      sources.length || tested
+        ? guide.verification
+        : guide.verification.map((v) => ({ ...v, result: "unverified" as const })),
   };
 }
 

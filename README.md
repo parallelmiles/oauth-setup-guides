@@ -36,7 +36,7 @@ components/GuideView.tsx   renders any guide
 
 Live research runs in three steps and streams progress to the page:
 
-1. **Research.** Gemini (`gemini-2.5-flash`, free tier) searches the web with Google Search grounding and writes notes with a source for each fact. It ends with the provider's authorize URL and discovery URL. The server follows Google's grounding redirect links to record the real pages it read.
+1. **Research.** Gemini (default `gemini-3.5-flash-lite`, free tier; change it with the `GEMINI_MODEL` env var) searches the web with Google Search grounding and writes notes with a source for each fact. It ends with the provider's authorize URL and discovery URL. The server follows Google's grounding redirect links to record the real pages it read.
 2. **Try it.** Our server, not the model, calls the authorize endpoint with a fake `client_id` and fetches the OIDC discovery document, then records the responses. This is the part of setup an agent can attempt without an account, and the only basis for a "tested" label.
 3. **Write.** A second call turns the notes and test results into the guide schema as strict JSON. Then code checks the labels: "sourced" must link to a page the agent actually read, and "tested" needs a real endpoint test. Anything else becomes "uncertain".
 
@@ -75,7 +75,7 @@ Checked on 2026-12-05 against official docs. Full tables are on each guide page.
 - Published review timelines are maximums or estimates; real queues vary.
 - Generated guides are only as good as what the agent finds in 1-3 minutes. Read "uncertain" items as leads.
 - Live research status: the first version used Claude, but the API account ran out of credits, so it now uses Gemini's free tier. The Gemini version builds and passes type checks, and the endpoint test step was run locally against Google. A full live Gemini run has not been confirmed yet.
-- Gemini's free tier has daily and per-minute limits (Google Search grounding: up to 500 requests/day), and Google may use free-tier data to improve its products.
+- Gemini's free tier has daily and per-minute limits, and Google may use free-tier data to improve its products. Free-tier keys often have no Google Search quota (we saw this with a new key). Then the agent lists official doc URLs, the server fetches them, and the model reads only pages that really loaded, so "sourced" links are pages the server opened. Pages that fail to load are skipped.
 - The live route has no auth or rate limiting, so anyone with the link can use up the daily quota.
 - Generated guides are not saved server-side, so there is no shared library of past generations yet. A small KV store would fix this and let generated guides join the library after review.
 - Provider rules change. Library guides show the date they were checked.
